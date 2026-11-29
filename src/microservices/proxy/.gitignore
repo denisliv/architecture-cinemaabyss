@@ -1,0 +1,23 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv/
+
+# Local environment
+.env
+.env.*
+
+# Tool caches and indexes
+.pytest_cache/
+.ruff_cache/
+.uv-cache/
+.codegraph/
+.superpowers/
+
+!.env.example

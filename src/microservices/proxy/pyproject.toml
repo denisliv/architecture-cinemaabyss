@@ -1,0 +1,84 @@
+[project]
+name = "proxy"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.163.1",
+    "httpx>=0.28.1",
+    "pydantic-settings>=2.16.3",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+exclude = [".venv"]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "DTZ",
+    "D100", "D101", "D102", "D103", "D104", "D106", "D107", "D202",
+    "ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "ANN204",
+    "RUF001", "RUF002", "RUF003",
+    "CPY001", "FAST002",
+    "COM812",
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.flake8-quotes]
+inline-quotes = "single"
+docstring-quotes = "double"
+
+[tool.ruff.lint.flake8-type-checking]
+runtime-evaluated-base-classes = ["pydantic_settings.BaseSettings"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "PLR2004"]
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.pylint.main]
+ignore = [".venv"]
+max-line-length = 120
+min-similarity-lines = 8
+py-version = "3.13"
+
+[tool.pylint."messages control"]
+disable = [
+    "too-many-ancestors",
+    "too-few-public-methods",
+    "missing-module-docstring",
+    "missing-class-docstring",
+    "missing-function-docstring",
+    "unsubscriptable-object",
+    "unnecessary-ellipsis",
+]
+
+[tool.bandit]
+exclude_dirs = [".venv", "tests"]
+skips = []
+tests = []
+
+[dependency-groups]
+dev = [
+    "bandit>=1.9.4",
+    "pylint>=4.1.4",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.5",
+]
