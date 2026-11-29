@@ -1,0 +1,51 @@
+@startuml to-be-containers
+!include <C4/C4_Container>
+
+LAYOUT_TOP_DOWN()
+skinparam nodesep 32
+skinparam ranksep 45
+title Кинобездна — C4 Containers: целевая архитектура (To-Be)
+
+Person(viewer, "Зритель", "Пользуется браузером, мобильным приложением или Smart TV.")
+System_Ext(sources, "Поставщики контента", "Онлайн-кинотеатры и открытые источники фильмов.")
+System_Ext(recommender, "Система рекомендаций", "Готовит персональные подборки. Интерфейс обмена — RabbitMQ.")
+System_Ext(payments, "Платёжная система", "Проводит платежи за подписку.")
+System_Ext(partners, "Партнёры по скидкам", "Программы лояльности и маркетплейсы.")
+
+System_Boundary(cinema, "Кинобездна") {
+  Container(gateway, "API-шлюз (proxy)", "Python", "Единый адрес клиентского REST API.")
+  Container(profile, "Учётная запись и профиль зрителя", "Python", "Аутентификация, избранное и персональные подборки.")
+  Container(movies, "Каталог и просмотр (movies)", "Go", "Ведёт каталог и оценки, выдаёт ссылки для просмотра.")
+  Container(billing, "Подписка и оплата", "Python", "Рассчитывает цену, оформляет подписку, проверяет право просмотра.")
+  ContainerDb(profileDb, "Данные профиля", "PostgreSQL", "Учётные записи, избранное и готовые подборки.")
+  ContainerDb(moviesDb, "Данные каталога", "PostgreSQL", "Фильмы, источники видео, жанры, актёры, оценки и просмотры.")
+  ContainerDb(s3, "Бакет видео Кинобездны", "S3", "Каталог размещает здесь видео и управляет доступом к ним.")
+  ContainerDb(billingDb, "Данные подписок", "PostgreSQL", "Тарифы, скидки, платежи и сроки подписок.")
+  ContainerQueue(events, "События зрителей", "Apache Kafka", "Начало просмотра и оценка фильма.")
+}
+
+Lay_D(moviesDb, billing)
+
+Rel_D(viewer, gateway, "Вызывает API из приложения", "HTTPS / JSON")
+Rel(gateway, profile, "Вход, избранное, подборки", "HTTP / JSON")
+Rel(gateway, movies, "Каталог, просмотр, оценки", "HTTP / JSON")
+Rel(gateway, billing, "Покупка и статус подписки", "HTTP / JSON")
+Rel_R(movies, billing, "Проверяет право просмотра", "HTTP / JSON")
+
+Rel(profile, profileDb, "Читает и сохраняет профиль", "SQL")
+Rel(movies, moviesDb, "Читает и сохраняет данные фильмов", "SQL")
+Rel(billing, billingDb, "Учитывает подписки и оплаты", "SQL")
+
+Rel_U(movies, sources, "Получает карточки и ссылки на видео", "HTTPS")
+Rel_U(movies, s3, "Размещает видео", "S3 API / HTTPS")
+Rel_L(viewer, sources, "Смотрит видео по ссылке поставщика", "HTTPS")
+Rel_R(viewer, s3, "Смотрит видео по временной ссылке", "HTTPS")
+Rel_D(billing, partners, "Проверяет скидку", "HTTPS")
+Rel_D(billing, payments, "Запрашивает оплату и её статус", "HTTPS")
+
+Rel(movies, events, "Публикует просмотры и оценки", "Kafka protocol")
+Rel(profile, events, "Читает просмотры и оценки", "Kafka protocol")
+Rel_D(profile, recommender, "Передаёт действия зрителя,\nзабирает готовые подборки", "AMQP")
+
+SHOW_LEGEND()
+@enduml
